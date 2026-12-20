@@ -8,7 +8,6 @@ Table User {
 
 Table Letter {
   pk int [pk, increment]
-  sofre int
   name varchar
   content text
   anonymous bool
