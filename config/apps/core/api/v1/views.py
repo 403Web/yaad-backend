@@ -99,7 +99,7 @@ class MySofreAPIView(APIView):
                     'name': l.name,
                     'anonymous': l.anonymous,
                     'content': l.content if (
-                        server_time >= settings.SAL_TAHVIL_TIME
+                        server_time > settings.SAL_TAHVIL_TIME
                     ) else 'hidden',
                     'date': l.created_date
                 } for l in request.user.letters.all()
