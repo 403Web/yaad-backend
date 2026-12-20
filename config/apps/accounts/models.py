@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
+from django.urls import reverse
 
 from .manager import UserManager
 
@@ -7,13 +8,18 @@ from .manager import UserManager
 class User(AbstractBaseUser, PermissionsMixin):
     public_ref = models.CharField(max_length=6, unique=True)
     email = models.EmailField(max_length=255, unique=True)
+    name = models.CharField(max_length=255)
     is_superuser = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
     USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = []
+    REQUIRED_FIELDS = ['name']
     objects = UserManager()
 
     def __str__(self):
         return self.email
+
+    def get_absolute_url(self):
+        return reverse('core_api_v1:sofre', kwargs={'public_ref': self.public_ref})
+    

@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 from decouple import Config, RepositoryEnv
+from datetime import datetime
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -44,6 +45,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    'rest_framework',
     'apps.accounts',
     'apps.core'
 ]
@@ -122,5 +124,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # user model
 AUTH_USER_MODEL = 'accounts.User'
 
-# letter
-ANONYMOUS_USER_NAME_FIELD = config('ANONYMOUS_USER_NAME_FIELD')
+# anonymous letter
+ANONYMOUS_USER_NAME_FIELD = config('ANONYMOUS_USER_NAME_FIELD', default='Anonymous')
+
+# sal tahvil
+SAL_TAHVIL_TIME = datetime.fromisoformat(config('SAL_TAHVIL_TIME'))

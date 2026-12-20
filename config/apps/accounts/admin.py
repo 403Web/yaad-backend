@@ -8,13 +8,13 @@ User = get_user_model()
 
 class UserAdmin(DefaultUserAdmin):
     model = User
-    readonly_fields = ('id', 'public_ref', 'created_date', 'updated_date', 'last_login')
+    readonly_fields = ('id', 'created_date', 'updated_date', 'last_login')
     ordering = ('-created_date',)
     list_display = ('email', 'id', 'public_ref', 'is_superuser', 'is_staff', 'created_date', 'updated_date')
     list_filter = ('is_superuser', 'is_staff')
-    search_fields = ('email', 'id', 'public_ref')
+    search_fields = ('email', 'id', 'public_ref', 'name')
     fieldsets = (
-        ('AUTHENTICATION', {'fields': ('id', 'public_ref', 'email', 'password')}),
+        ('AUTHENTICATION', {'fields': ('id', 'public_ref', 'email', 'name', 'password')}),
         (
             'PERMISSIONS',
             {
@@ -31,7 +31,7 @@ class UserAdmin(DefaultUserAdmin):
             {
                 'classes': ('wide',),
                 'fields': (
-                    'email', 'password1', 'password2', 'is_superuser', 'is_staff'
+                    'email', 'name', 'password1', 'password2', 'is_superuser', 'is_staff'
                 )
             }
         ),
