@@ -11,6 +11,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     name = models.CharField(max_length=255)
     is_superuser = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
+    # is_active = models.BooleanField(default=True)
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
     USERNAME_FIELD = 'email'
@@ -22,4 +23,14 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def get_absolute_url(self):
         return reverse('core_api_v1:sofre', kwargs={'public_ref': self.public_ref})
-    
+
+
+class AuthOTP(models.Model):
+    email = models.EmailField(unique=True)
+    code_hash = models.CharField(max_length=128)
+    created_at = models.DateTimeField(auto_now=True)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+
+    def __str__(self):
+        return self.email

@@ -13,7 +13,7 @@ from ...models import Letter
 
 """
         NOTICE:
-        All views should be re-written using serializers.
+        All views must be re-written using serializers.
 """
 
 

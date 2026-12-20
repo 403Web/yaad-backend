@@ -2,6 +2,8 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DefaultUserAdmin
 from django.contrib.auth import get_user_model
 
+from .models import AuthOTP
+
 
 User = get_user_model()
 
@@ -38,4 +40,20 @@ class UserAdmin(DefaultUserAdmin):
     )
 
 
+class AuthOTPAdmin(admin.ModelAdmin):
+    model = AuthOTP
+    readonly_fields = ('email', 'code_hash', 'created_at', 'expires_at', 'attempts')
+    ordering = ('-created_at',)
+    list_display = ('email', 'created_at', 'expires_at', 'attempts', 'is_expired')
+    search_fields = ('email',)
+
+    def is_expired(self, obj):
+        from django.utils import timezone
+        return timezone.now() >= obj.expires_at
+
+    is_expired.boolean = True
+    is_expired.short_description = 'Expired'
+
+
 admin.site.register(User, UserAdmin)
+admin.site.register(AuthOTP, AuthOTPAdmin)

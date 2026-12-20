@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     'rest_framework',
+    'rest_framework.authtoken',
+    'mail_templated',
     'apps.accounts',
     'apps.core'
 ]
@@ -65,7 +67,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / 'templates'],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -129,3 +131,10 @@ ANONYMOUS_USER_NAME_FIELD = config('ANONYMOUS_USER_NAME_FIELD', default='Anonymo
 
 # sal tahvil
 SAL_TAHVIL_TIME = datetime.fromisoformat(config('SAL_TAHVIL_TIME'))
+
+# drf
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication'
+    ]
+}
