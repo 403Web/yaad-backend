@@ -1,3 +1,41 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin as DefaultUserAdmin
+from django.contrib.auth import get_user_model
 
-# Register your models here.
+
+User = get_user_model()
+
+
+class UserAdmin(DefaultUserAdmin):
+    model = User
+    readonly_fields = ('id', 'created_date', 'updated_date', 'last_login')
+    ordering = ('-created_date',)
+    list_display = ('email', 'id', 'is_superuser', 'is_staff', 'created_date', 'updated_date')
+    list_filter = ('is_superuser', 'is_staff')
+    search_fields = ('email', 'id')
+    fieldsets = (
+        ('AUTHENTICATION', {'fields': ('id', 'email', 'password')}),
+        (
+            'PERMISSIONS',
+            {
+                'fields': (
+                    'is_superuser', 'is_staff', 'groups', 'user_permissions'
+                )
+            }
+        ),
+        ('TIMESTAMPS', {'fields': ('created_date', 'updated_date', 'last_login')})
+    )
+    add_fieldsets = (
+        (
+            None,
+            {
+                'classes': ('wide',),
+                'fields': (
+                    'email', 'password1', 'password2', 'is_superuser', 'is_staff'
+                )
+            }
+        ),
+    )
+
+
+admin.site.register(User, UserAdmin)
