@@ -33,9 +33,21 @@ class SofreAPIView(APIView):
             return redirect('core_api_v1:my_sofre')
 
         user = get_object_or_404(User, public_ref=public_ref.upper())
+        relative_url = reverse_lazy(
+            'core_api_v1:sofre',
+            kwargs={'public_ref': public_ref}
+        )
 
         response = {
             'server_time': timezone.localtime(),
+            'sofre': {
+                'name': user.name,
+                'public_ref': user.public_ref,
+                'url': {
+                    'relative': relative_url,
+                    'absolute': request.build_absolute_uri(relative_url)
+                }
+            },
             'letters': [
                 {
                     'name': l.name,
