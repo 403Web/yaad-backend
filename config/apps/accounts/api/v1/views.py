@@ -134,30 +134,3 @@ class DiscardTokenAPIView(APIView):
     def post(self, request):
         request.user.auth_token.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-
-
-
-
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
-from rest_framework.authentication import TokenAuthentication
-
-
-class TestAuthAPIView(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [AllowAny]
-
-    def get(self, request):
-        return Response({
-            'user': str(request.user),
-            'user_id': request.user.pk if request.user.is_authenticated else None,
-            'is_authenticated': request.user.is_authenticated,
-            'auth': str(request.auth) if request.auth else None,
-            'authenticator': (
-                request.successful_authenticator.__class__.__name__
-                if request.successful_authenticator else None
-            ),
-        })
