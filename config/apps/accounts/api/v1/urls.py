@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import RequestCodeAPIView, VerifyCodeAPIView, DiscardTokenAPIView, TestAuthAPIView
+from .views import RequestCodeAPIView, VerifyCodeAPIView, DiscardTokenAPIView
 
 
 app_name = 'accounts_api_v1'
