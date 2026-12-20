@@ -1,13 +1,7 @@
 Table User {
   pk int [pk, increment]
+  public_ref varchar [unique]
   email email [unique]
-  created_date datetime
-  updated_date datetime
-}
-
-Table Sofre {
-  pk int [pk, increment]
-  user int
   created_date datetime
   updated_date datetime
 }
@@ -22,6 +16,4 @@ Table Letter {
   updated_date datetime
 }
 
-Ref: "Sofre"."user" - "User"."pk"
-
-Ref: "Letter"."sofre" ?>? "Sofre"."pk"
+Ref: "User"."pk" < "Letter"."pk"
