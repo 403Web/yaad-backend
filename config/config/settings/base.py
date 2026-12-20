@@ -121,3 +121,6 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # user model
 AUTH_USER_MODEL = 'accounts.User'
+
+# letter
+ANONYMOUS_USER_NAME_FIELD = config('ANONYMOUS_USER_NAME_FIELD')
