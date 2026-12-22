@@ -1,7 +1,18 @@
 from rest_framework import serializers
 
 
-class RequestCodeSerializer(serializers.Serializer):
+"""
+        Notice:
+        Can also use ModelSerializer
+"""
+
+
+class RegisterSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    name = serializers.CharField()
+
+
+class SignInSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
 
@@ -19,3 +30,7 @@ class VerifyCodeSerializer(serializers.Serializer):
                 'Code must contain only digits.'
             )
         return value
+
+
+class ChangeNameSerializer(serializers.Serializer):
+    name = serializers.CharField()

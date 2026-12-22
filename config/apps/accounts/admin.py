@@ -42,10 +42,10 @@ class UserAdmin(DefaultUserAdmin):
 
 class AuthOTPAdmin(admin.ModelAdmin):
     model = AuthOTP
-    readonly_fields = ('email', 'code_hash', 'created_at', 'expires_at', 'attempts')
+    readonly_fields = ('get_user_email', 'code_hash', 'created_at', 'expires_at', 'attempts')
     ordering = ('-created_at',)
-    list_display = ('email', 'created_at', 'expires_at', 'attempts', 'is_expired')
-    search_fields = ('email',)
+    list_display = ('get_user_email', 'created_at', 'expires_at', 'attempts', 'is_expired')
+    search_fields = ('get_user_email',)
 
     def is_expired(self, obj):
         from django.utils import timezone
