@@ -6,12 +6,14 @@ from django.utils import timezone
 from django.db import transaction
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.authtoken.models import Token
 from rest_framework import status
 from mail_templated import EmailMessage
 from django.conf import settings
 from django.contrib.auth import logout
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers
 
 from .serializers import (
     RegisterSerializer,
@@ -28,6 +30,17 @@ User = get_user_model()
 
 class RegisterAPIView(APIView):
 
+    @extend_schema(
+        request=RegisterSerializer,
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'detail': {'type': 'string'}
+                }
+            }
+        }
+    )
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -73,6 +86,23 @@ class RegisterAPIView(APIView):
 
 class SignInAPIView(APIView):
 
+    @extend_schema(
+        request=SignInSerializer,
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'detail': {'type': 'string'}
+                }
+            },
+            400: {
+                'type': 'object',
+                'properties': {
+                    'detail': {'type': 'string'}
+                }
+            }
+        }
+    )
     def post(self, request):
         if request.user.is_authenticated:
             return Response(
@@ -127,6 +157,31 @@ class SignInAPIView(APIView):
 
 class VerifyCodeAPIView(APIView):
 
+    @extend_schema(
+        request=VerifyCodeSerializer,
+        responses={
+            200: inline_serializer(
+                name='VerifyCodeResponse',
+                fields={
+                    'detail': serializers.CharField(),
+                    'user': inline_serializer(
+                        name='VerifyCodeUser',
+                        fields={
+                            'id': serializers.IntegerField(),
+                            'email': serializers.EmailField(),
+                        }
+                    ),
+                    'token': serializers.CharField(),
+                }
+            ),
+            400: inline_serializer(
+                name='VerifyCodeError',
+                fields={
+                    'detail': serializers.CharField()
+                }
+            )
+        }
+    )
     def post(self, request):
         serializer = VerifyCodeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -187,13 +242,29 @@ class VerifyCodeAPIView(APIView):
 class DiscardTokenAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        request=None,
+        responses={
+            204: None,
+            401: None,
+        }
+    )
     def post(self, request):
         request.user.auth_token.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class DestroyExpiredOTPAPIView(APIView):
+    permission_classes = [IsAdminUser]
 
+    @extend_schema(
+        request=None,
+        responses={
+            204: None,
+            401: None,
+            403: None,
+        }
+    )
     def post(self, request):
         AuthOTP.objects.filter(expires_at__lt=timezone.now()).delete()
 
@@ -203,9 +274,38 @@ class DestroyExpiredOTPAPIView(APIView):
 class ChangeNameAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        responses={
+            200: inline_serializer(
+                name='ChangeNameGetResponse',
+                fields={
+                    'name': serializers.CharField()
+                }
+            ),
+            401: None,
+        }
+    )
     def get(self, request):
         return Response({'name': request.user.name})
 
+    @extend_schema(
+        request=ChangeNameSerializer,
+        responses={
+            200: inline_serializer(
+                name='ChangeNamePostResponse',
+                fields={
+                    'name': serializers.CharField()
+                }
+            ),
+            400: inline_serializer(
+                name='ChangeNameError',
+                fields={
+                    'detail': serializers.CharField()
+                }
+            ),
+            401: None,
+        }
+    )
     def post(self, request):
         serializer = ChangeNameSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -222,6 +322,13 @@ class ChangeNameAPIView(APIView):
 class DeleteAccountAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        request=None,
+        responses={
+            204: None,
+            401: None,
+        }
+    )
     @transaction.atomic
     def post(self, request):
         user = request.user

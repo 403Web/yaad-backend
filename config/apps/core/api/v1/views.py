@@ -7,6 +7,13 @@ from django.urls import reverse_lazy
 from django.shortcuts import redirect, get_object_or_404
 from django.contrib.auth import get_user_model
 from django.conf import settings
+from drf_spectacular.utils import (
+    extend_schema,
+    inline_serializer,
+    OpenApiExample,
+)
+from rest_framework import serializers
+from rest_framework.decorators import api_view
 
 from ...models import Letter
 
@@ -22,12 +29,58 @@ User = get_user_model()
 
 class HealthzAPIView(APIView):
 
+    @extend_schema(
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'service': {'type': 'string'},
+                    'status': {'type': 'string'},
+                }
+            }
+        }
+    )
     def get(self, request):
         return Response({'service': 'running', 'status': 'ok'})
 
 
 class SofreAPIView(APIView):
 
+    @extend_schema(
+        responses={
+            200: inline_serializer(
+                name='SofreResponse',
+                fields={
+                    'server_time': serializers.DateTimeField(),
+                    'sofre': inline_serializer(
+                        name='SofreInfo',
+                        fields={
+                            'name': serializers.CharField(),
+                            'public_ref': serializers.CharField(),
+                            'url': inline_serializer(
+                                name='SofreURL',
+                                fields={
+                                    'relative': serializers.CharField(),
+                                    'absolute': serializers.URLField(),
+                                }
+                            ),
+                        }
+                    ),
+                    'letters': inline_serializer(
+                        name='SofreLetter',
+                        fields={
+                            'name': serializers.CharField(),
+                            'anonymous': serializers.BooleanField(),
+                            'date': serializers.DateTimeField(),
+                        },
+                        many=True,
+                    ),
+                }
+            ),
+            302: None,
+            404: None,
+        }
+    )
     def get(self, request, public_ref):
         if request.user.is_authenticated and public_ref.upper() == request.user.public_ref:
             return redirect('core_api_v1:my_sofre')
@@ -59,6 +112,37 @@ class SofreAPIView(APIView):
 
         return Response(response)
 
+    @extend_schema(
+        request=inline_serializer(
+            name='SofreCreateRequest',
+            fields={
+                'name': serializers.CharField(
+                    required=False,
+                    allow_blank=True
+                ),
+                'content': serializers.CharField(),
+                'anonymous': serializers.BooleanField(
+                    required=False,
+                    default=False
+                ),
+            }
+        ),
+        responses={
+            201: {
+                'type': 'object',
+                'properties': {
+                    'detail': {'type': 'string'}
+                }
+            },
+            400: {
+                'type': 'object',
+                'properties': {
+                    'detail': {'type': 'string'}
+                }
+            },
+            404: None,
+        }
+    )
     def post(self, request, public_ref):
         user = get_object_or_404(User, public_ref=public_ref)
         data = request.data
@@ -92,6 +176,41 @@ class SofreAPIView(APIView):
 class MySofreAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        responses={
+            200: inline_serializer(
+                name='MySofreResponse',
+                fields={
+                    'server_time': serializers.DateTimeField(),
+                    'sofre': inline_serializer(
+                        name='MySofreInfo',
+                        fields={
+                            'name': serializers.CharField(),
+                            'public_ref': serializers.CharField(),
+                            'url': inline_serializer(
+                                name='MySofreURL',
+                                fields={
+                                    'relative': serializers.CharField(),
+                                    'absolute': serializers.URLField(),
+                                }
+                            ),
+                        }
+                    ),
+                    'letters': inline_serializer(
+                        name='MySofreLetter',
+                        fields={
+                            'name': serializers.CharField(),
+                            'anonymous': serializers.BooleanField(),
+                            'content': serializers.CharField(),
+                            'date': serializers.DateTimeField(),
+                        },
+                        many=True,
+                    ),
+                }
+            ),
+            401: None,
+        }
+    )
     def get(self, request):
         server_time = timezone.localtime()
         relative_url = request.user.get_absolute_url()
