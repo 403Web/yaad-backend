@@ -46,7 +46,10 @@ class RequestCodeAPIView(APIView):
 
         email_obj = EmailMessage(
             'otp.tpl',
-            {'code': code},
+            {
+                'code': code,
+                'font_url': settings.CONFIG('UNIXEL_FONT_URL')
+            },
             settings.EMAIL_HOST_USER,
             [email]
         )

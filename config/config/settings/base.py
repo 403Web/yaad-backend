@@ -19,6 +19,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 config = Config(RepositoryEnv(BASE_DIR / 'envs' / '.env'))
+CONFIG = config
 
 
 # Quick-start development settings - unsuitable for production
