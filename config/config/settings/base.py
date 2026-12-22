@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     'rest_framework',
     'rest_framework.authtoken',
+    'drf_spectacular',
     'corsheaders',
     'mail_templated',
     'apps.accounts',
@@ -139,7 +140,16 @@ SAL_TAHVIL_TIME = datetime.fromisoformat(config('SAL_TAHVIL_TIME'))
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication'
-    ]
+    ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# swagger
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Yaad API',
+    'DESCRIPTION': 'API Documentation',
+    'VERSION': '1.0',
+    'SERVE_INCLUDE_SCHEMA': False,
 }
 
 # cors allowed origins

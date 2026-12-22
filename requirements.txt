@@ -4,3 +4,4 @@ django-environ==0.14.0
 python-decouple==3.8
 django-cors-headers==4.9.0
 django-mail-templated==2.6.5
+drf-spectacular==0.30.0
