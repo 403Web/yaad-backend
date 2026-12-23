@@ -25,6 +25,7 @@ from ...models import Letter
 
 
 User = get_user_model()
+SAL_TAHVIL_TIME = settings.CONFIG('SAL_TAHVIL_TIME')
 
 
 class HealthzAPIView(APIView):
@@ -44,6 +45,28 @@ class HealthzAPIView(APIView):
         return Response({'service': 'running', 'status': 'ok'})
 
 
+class ServerTimeAPIView(APIView):
+
+    @extend_schema(
+        responses={
+            200: inline_serializer(
+                name='ServerTimeResponse',
+                fields={
+                    'server_time': serializers.DateTimeField(),
+                    'sal_tahvil_time': serializers.DateTimeField()
+                }
+            )
+        }
+    )
+    def get(self, request):
+        return Response(
+            {
+                'server_time': timezone.localtime(),
+                'sal_tahvil_time': SAL_TAHVIL_TIME
+            }
+        )
+
+
 class SofreAPIView(APIView):
 
     @extend_schema(
@@ -52,6 +75,7 @@ class SofreAPIView(APIView):
                 name='SofreResponse',
                 fields={
                     'server_time': serializers.DateTimeField(),
+                    'sal_tahvil_time': serializers.DateTimeField(),
                     'sofre': inline_serializer(
                         name='SofreInfo',
                         fields={
@@ -93,6 +117,7 @@ class SofreAPIView(APIView):
 
         response = {
             'server_time': timezone.localtime(),
+            'sal_tahvil_time': SAL_TAHVIL_TIME,
             'sofre': {
                 'name': user.name,
                 'public_ref': user.public_ref,
@@ -182,6 +207,7 @@ class MySofreAPIView(APIView):
                 name='MySofreResponse',
                 fields={
                     'server_time': serializers.DateTimeField(),
+                    'sal_tahvil_time': serializers.DateTimeField(),
                     'sofre': inline_serializer(
                         name='MySofreInfo',
                         fields={
@@ -217,6 +243,7 @@ class MySofreAPIView(APIView):
 
         response = {
             'server_time': server_time,
+            'sal_tahvil_time': SAL_TAHVIL_TIME,
             'sofre': {
                 'name': request.user.name,
                 'public_ref': request.user.public_ref,
