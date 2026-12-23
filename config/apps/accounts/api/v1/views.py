@@ -168,10 +168,12 @@ class VerifyCodeAPIView(APIView):
                         name='VerifyCodeUser',
                         fields={
                             'id': serializers.IntegerField(),
+                            'public_ref': serializers.CharField(),
                             'email': serializers.EmailField(),
+                            'name': serializers.CharField()
                         }
                     ),
-                    'token': serializers.CharField(),
+                    'token': serializers.CharField()
                 }
             ),
             400: inline_serializer(
@@ -200,14 +202,14 @@ class VerifyCodeAPIView(APIView):
         if timezone.now() > otp.expires_at:
             otp.delete()
             return Response(
-                {'detail': f'Code has expired.'},
+                {'detail': 'Code has expired.'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
         if otp.attempts >= 5:
             otp.delete()
             return Response(
-                {'detail': f'Too many attempts.'},
+                {'detail': 'Too many attempts.'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -231,7 +233,9 @@ class VerifyCodeAPIView(APIView):
                 'detail': 'Authentication successful.',
                 'user': {
                     'id': user.id,
+                    'public_ref':user.public_ref,
                     'email': user.email,
+                    'name': user.name
                 },
                 'token': token.key,
             },
@@ -246,7 +250,7 @@ class DiscardTokenAPIView(APIView):
         request=None,
         responses={
             204: None,
-            401: None,
+            401: None
         }
     )
     def post(self, request):
@@ -262,7 +266,7 @@ class DestroyExpiredOTPAPIView(APIView):
         responses={
             204: None,
             401: None,
-            403: None,
+            403: None
         }
     )
     def post(self, request):
@@ -282,7 +286,7 @@ class ChangeNameAPIView(APIView):
                     'name': serializers.CharField()
                 }
             ),
-            401: None,
+            401: None
         }
     )
     def get(self, request):
@@ -303,7 +307,7 @@ class ChangeNameAPIView(APIView):
                     'detail': serializers.CharField()
                 }
             ),
-            401: None,
+            401: None
         }
     )
     def post(self, request):
@@ -326,7 +330,7 @@ class DeleteAccountAPIView(APIView):
         request=None,
         responses={
             204: None,
-            401: None,
+            401: None
         }
     )
     @transaction.atomic

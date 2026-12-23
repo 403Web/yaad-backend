@@ -67,6 +67,46 @@ class ServerTimeAPIView(APIView):
         )
 
 
+class ServerTimeLocalNowAPIView(APIView):
+
+    @extend_schema(
+        responses={
+            200: inline_serializer(
+                name='ServerTimeResponse',
+                fields={
+                    'server_time': serializers.DateTimeField()
+                }
+            )
+        }
+    )
+    def get(self, request):
+        return Response(
+            {
+                'server_time': timezone.localtime()
+            }
+        )
+
+
+class ServerTimeSalTahvilAPIView(APIView):
+
+    @extend_schema(
+        responses={
+            200: inline_serializer(
+                name='ServerTimeResponse',
+                fields={
+                    'sal_tahvil_time': serializers.DateTimeField()
+                }
+            )
+        }
+    )
+    def get(self, request):
+        return Response(
+            {
+                'sal_tahvil_time': SAL_TAHVIL_TIME
+            }
+        )
+
+
 class SofreAPIView(APIView):
 
     @extend_schema(
