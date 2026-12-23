@@ -17,6 +17,7 @@ from rest_framework import serializers
 from django_ratelimit.decorators import ratelimit
 from django.utils.decorators import method_decorator
 
+from .permissions import IsNotAuthenticated
 from .serializers import (
     RegisterSerializer,
     SignInSerializer,
@@ -31,6 +32,7 @@ User = get_user_model()
 
 
 class RegisterAPIView(APIView):
+    permission_classes = [IsNotAuthenticated]
 
     @extend_schema(
         request=RegisterSerializer,
@@ -88,17 +90,12 @@ class RegisterAPIView(APIView):
 
 
 class SignInAPIView(APIView):
+    permission_classes = [IsNotAuthenticated]
 
     @extend_schema(
         request=SignInSerializer,
         responses={
             200: {
-                'type': 'object',
-                'properties': {
-                    'detail': {'type': 'string'}
-                }
-            },
-            400: {
                 'type': 'object',
                 'properties': {
                     'detail': {'type': 'string'}
@@ -125,7 +122,7 @@ class SignInAPIView(APIView):
                 {
                     'detail': 'If an account with this email exists, a code has been sent.'
                 },
-                status=status.HTTP_400_BAD_REQUEST
+                status=status.HTTP_200_OK
             )
 
         code = f'{secrets.randbelow(1000000):06d}'
@@ -160,6 +157,7 @@ class SignInAPIView(APIView):
 
 
 class VerifyCodeAPIView(APIView):
+    permission_classes = [IsNotAuthenticated]
 
     @extend_schema(
         request=VerifyCodeSerializer,
