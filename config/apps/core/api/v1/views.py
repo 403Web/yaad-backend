@@ -7,13 +7,10 @@ from django.urls import reverse_lazy
 from django.shortcuts import redirect, get_object_or_404
 from django.contrib.auth import get_user_model
 from django.conf import settings
-from drf_spectacular.utils import (
-    extend_schema,
-    inline_serializer,
-    OpenApiExample,
-)
+from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers
-from rest_framework.decorators import api_view
+from django_ratelimit.decorators import ratelimit
+from django.utils.decorators import method_decorator
 
 from ...models import Letter
 
@@ -208,6 +205,7 @@ class SofreAPIView(APIView):
             404: None,
         }
     )
+    @method_decorator(ratelimit(key='ip', rate='5/5m', method='post', block=True))
     def post(self, request, public_ref):
         user = get_object_or_404(User, public_ref=public_ref)
         data = request.data

@@ -14,6 +14,8 @@ from django.conf import settings
 from django.contrib.auth import logout
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers
+from django_ratelimit.decorators import ratelimit
+from django.utils.decorators import method_decorator
 
 from .serializers import (
     RegisterSerializer,
@@ -41,6 +43,7 @@ class RegisterAPIView(APIView):
             }
         }
     )
+    @method_decorator(ratelimit(key='ip', rate='5/10m', method='post', block=True))
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -103,6 +106,7 @@ class SignInAPIView(APIView):
             }
         }
     )
+    @method_decorator(ratelimit(key='ip', rate='5/10m', method='post', block=True))
     def post(self, request):
         if request.user.is_authenticated:
             return Response(
@@ -184,6 +188,7 @@ class VerifyCodeAPIView(APIView):
             )
         }
     )
+    @method_decorator(ratelimit(key='ip', rate='5/10m', method='post', block=True))
     def post(self, request):
         serializer = VerifyCodeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -253,6 +258,7 @@ class DiscardTokenAPIView(APIView):
             401: None
         }
     )
+    @method_decorator(ratelimit(key='ip', rate='5/5m', method='post', block=True))
     def post(self, request):
         request.user.auth_token.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -269,6 +275,7 @@ class DestroyExpiredOTPAPIView(APIView):
             403: None
         }
     )
+    @method_decorator(ratelimit(key='ip', rate='1/10m', method='post', block=True))
     def post(self, request):
         AuthOTP.objects.filter(expires_at__lt=timezone.now()).delete()
 
@@ -310,6 +317,7 @@ class ChangeNameAPIView(APIView):
             401: None
         }
     )
+    @method_decorator(ratelimit(key='ip', rate='5/5m', method='post', block=True))
     def post(self, request):
         serializer = ChangeNameSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -333,6 +341,7 @@ class DeleteAccountAPIView(APIView):
             401: None
         }
     )
+    @method_decorator(ratelimit(key='ip', rate='1/10m', method='post', block=True))
     @transaction.atomic
     def post(self, request):
         user = request.user
