@@ -37,12 +37,19 @@ class RegisterAPIView(APIView):
     @extend_schema(
         request=RegisterSerializer,
         responses={
-            200: {
-                'type': 'object',
-                'properties': {
-                    'detail': {'type': 'string'}
+            200: inline_serializer(
+                name='RegisterResponse',
+                fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': serializers.JSONField()
+                        }
+                    ),
+                    'detail': serializers.CharField()
                 }
-            }
+            )
         }
     )
     @method_decorator(ratelimit(key='ip', rate='5/10m', method='post', block=True))
@@ -83,6 +90,15 @@ class RegisterAPIView(APIView):
 
         return Response(
             {
+                'auth': {
+                    'status': (authenticated := request.user.is_authenticated),
+                    'user': {
+                        'id': request.user.id,
+                        'public_ref': request.user.public_ref,
+                        'email': request.user.email,
+                        'name': request.user.name
+                    } if authenticated else 'Anonymous'
+                },
                 'detail': 'If the email can receive authentication codes, a code has been sent.'
             },
             status=status.HTTP_200_OK
@@ -95,19 +111,50 @@ class SignInAPIView(APIView):
     @extend_schema(
         request=SignInSerializer,
         responses={
-            200: {
-                'type': 'object',
-                'properties': {
-                    'detail': {'type': 'string'}
+            200: inline_serializer(
+                name='SignInResponse',
+                fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': serializers.JSONField()
+                        }
+                    ),
+                    'detail': serializers.CharField()
                 }
-            }
+            ),
+            400: inline_serializer(
+                name='SignInError',
+                fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': serializers.JSONField()
+                        }
+                    ),
+                    'detail': serializers.CharField()
+                }
+            )
         }
     )
     @method_decorator(ratelimit(key='ip', rate='5/10m', method='post', block=True))
     def post(self, request):
         if request.user.is_authenticated:
             return Response(
-                {'detail': 'Already authenticated'},
+                {
+                    'auth': {
+                        'status': (authenticated := request.user.is_authenticated),
+                        'user': {
+                            'id': request.user.id,
+                            'public_ref': request.user.public_ref,
+                            'email': request.user.email,
+                            'name': request.user.name
+                        } if authenticated else 'Anonymous'
+                    },
+                    'detail': 'Already authenticated'
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -120,6 +167,15 @@ class SignInAPIView(APIView):
         except User.DoesNotExist:
             return Response(
                 {
+                    'auth': {
+                        'status': (authenticated := request.user.is_authenticated),
+                        'user': {
+                            'id': request.user.id,
+                            'public_ref': request.user.public_ref,
+                            'email': request.user.email,
+                            'name': request.user.name
+                        } if authenticated else 'Anonymous'
+                    },
                     'detail': 'If an account with this email exists, a code has been sent.'
                 },
                 status=status.HTTP_200_OK
@@ -150,6 +206,15 @@ class SignInAPIView(APIView):
 
         return Response(
             {
+                'auth': {
+                    'status': (authenticated := request.user.is_authenticated),
+                    'user': {
+                        'id': request.user.id,
+                        'public_ref': request.user.public_ref,
+                        'email': request.user.email,
+                        'name': request.user.name
+                    } if authenticated else 'Anonymous'
+                },
                 'detail': 'If an account with this email exists, a code has been sent.'
             },
             status=status.HTTP_200_OK
@@ -165,22 +230,43 @@ class VerifyCodeAPIView(APIView):
             200: inline_serializer(
                 name='VerifyCodeResponse',
                 fields={
-                    'detail': serializers.CharField(),
-                    'user': inline_serializer(
-                        name='VerifyCodeUser',
+                    'auth': inline_serializer(
+                        name='AuthInfo',
                         fields={
-                            'id': serializers.IntegerField(),
-                            'public_ref': serializers.CharField(),
-                            'email': serializers.EmailField(),
-                            'name': serializers.CharField()
+                            'status': serializers.BooleanField(),
+                            'user': inline_serializer(
+                                name='AuthUser',
+                                fields={
+                                    'id': serializers.IntegerField(),
+                                    'public_ref': serializers.CharField(),
+                                    'email': serializers.EmailField(),
+                                    'name': serializers.CharField()
+                                }
+                            )
                         }
                     ),
+                    'detail': serializers.CharField(),
                     'token': serializers.CharField()
                 }
             ),
             400: inline_serializer(
                 name='VerifyCodeError',
                 fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': inline_serializer(
+                                name='AuthUser',
+                                fields={
+                                    'id': serializers.IntegerField(),
+                                    'public_ref': serializers.CharField(),
+                                    'email': serializers.EmailField(),
+                                    'name': serializers.CharField()
+                                }
+                            )
+                        }
+                    ),
                     'detail': serializers.CharField()
                 }
             )
@@ -198,21 +284,54 @@ class VerifyCodeAPIView(APIView):
             otp = AuthOTP.objects.get(user=User.objects.get(email=email))
         except (AuthOTP.DoesNotExist, User.DoesNotExist):
             return Response(
-                {'detail': 'Invalid or expired code.'},
+                {
+                    'auth': {
+                        'status': (authenticated := request.user.is_authenticated),
+                        'user': {
+                            'id': request.user.id,
+                            'public_ref': request.user.public_ref,
+                            'email': request.user.email,
+                            'name': request.user.name
+                        } if authenticated else 'Anonymous'
+                    },
+                    'detail': 'Invalid or expired code.'
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
 
         if timezone.now() > otp.expires_at:
             otp.delete()
             return Response(
-                {'detail': 'Code has expired.'},
+                {
+                    'auth': {
+                        'status': (authenticated := request.user.is_authenticated),
+                        'user': {
+                            'id': request.user.id,
+                            'public_ref': request.user.public_ref,
+                            'email': request.user.email,
+                            'name': request.user.name
+                        } if authenticated else 'Anonymous'
+                    },
+                    'detail': 'Code has expired.'
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
 
         if otp.attempts >= 5:
             otp.delete()
             return Response(
-                {'detail': 'Too many attempts.'},
+                {
+                    'auth': {
+                        'status': (authenticated := request.user.is_authenticated),
+                        'user': {
+                            'id': request.user.id,
+                            'public_ref': request.user.public_ref,
+                            'email': request.user.email,
+                            'name': request.user.name
+                        } if authenticated else 'Anonymous'
+                    },
+                    'detail': 'Too many attempts.'
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -221,7 +340,18 @@ class VerifyCodeAPIView(APIView):
             otp.save(update_fields=['attempts'])
 
             return Response(
-                {'detail': 'Invalid code.'},
+                {
+                    'auth': {
+                        'status': (authenticated := request.user.is_authenticated),
+                        'user': {
+                            'id': request.user.id,
+                            'public_ref': request.user.public_ref,
+                            'email': request.user.email,
+                            'name': request.user.name
+                        } if authenticated else 'Anonymous'
+                    },
+                    'detail': 'Invalid code.'
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -233,14 +363,17 @@ class VerifyCodeAPIView(APIView):
 
         return Response(
             {
-                'detail': 'Authentication successful.',
-                'user': {
-                    'id': user.id,
-                    'public_ref':user.public_ref,
-                    'email': user.email,
-                    'name': user.name
+                'auth': {
+                    'status': (authenticated := request.user.is_authenticated),
+                    'user': {
+                        'id': request.user.id,
+                        'public_ref': request.user.public_ref,
+                        'email': request.user.email,
+                        'name': request.user.name
+                    } if authenticated else 'Anonymous'
                 },
-                'token': token.key,
+                'detail': 'Authentication successful.',
+                'token': token.key
             },
             status=status.HTTP_200_OK
         )
@@ -288,6 +421,21 @@ class ChangeNameAPIView(APIView):
             200: inline_serializer(
                 name='ChangeNameGetResponse',
                 fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': inline_serializer(
+                                name='AuthUser',
+                                fields={
+                                    'id': serializers.IntegerField(),
+                                    'public_ref': serializers.CharField(),
+                                    'email': serializers.EmailField(),
+                                    'name': serializers.CharField()
+                                }
+                            )
+                        }
+                    ),
                     'name': serializers.CharField()
                 }
             ),
@@ -295,7 +443,20 @@ class ChangeNameAPIView(APIView):
         }
     )
     def get(self, request):
-        return Response({'name': request.user.name})
+        return Response(
+            {
+                'auth': {
+                    'status': (authenticated := request.user.is_authenticated),
+                    'user': {
+                        'id': request.user.id,
+                        'public_ref': request.user.public_ref,
+                        'email': request.user.email,
+                        'name': request.user.name
+                    } if authenticated else 'Anonymous'
+                },
+                'name': request.user.name
+            }
+        )
 
     @extend_schema(
         request=ChangeNameSerializer,
@@ -303,12 +464,42 @@ class ChangeNameAPIView(APIView):
             200: inline_serializer(
                 name='ChangeNamePostResponse',
                 fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': inline_serializer(
+                                name='AuthUser',
+                                fields={
+                                    'id': serializers.IntegerField(),
+                                    'public_ref': serializers.CharField(),
+                                    'email': serializers.EmailField(),
+                                    'name': serializers.CharField()
+                                }
+                            )
+                        }
+                    ),
                     'name': serializers.CharField()
                 }
             ),
             400: inline_serializer(
                 name='ChangeNameError',
                 fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': inline_serializer(
+                                name='AuthUser',
+                                fields={
+                                    'id': serializers.IntegerField(),
+                                    'public_ref': serializers.CharField(),
+                                    'email': serializers.EmailField(),
+                                    'name': serializers.CharField()
+                                }
+                            )
+                        }
+                    ),
                     'detail': serializers.CharField()
                 }
             ),
@@ -326,7 +517,20 @@ class ChangeNameAPIView(APIView):
         user.name = name
         user.save(update_fields=['name'])
 
-        return Response({'name': request.user.name})
+        return Response(
+            {
+                'auth': {
+                    'status': (authenticated := request.user.is_authenticated),
+                    'user': {
+                        'id': request.user.id,
+                        'public_ref': request.user.public_ref,
+                        'email': request.user.email,
+                        'name': request.user.name
+                    } if authenticated else 'Anonymous'
+                },
+                'name': request.user.name
+            }
+        )
 
 
 class DeleteAccountAPIView(APIView):

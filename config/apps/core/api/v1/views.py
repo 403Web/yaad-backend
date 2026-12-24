@@ -49,6 +49,13 @@ class ServerTimeAPIView(APIView):
             200: inline_serializer(
                 name='ServerTimeResponse',
                 fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': serializers.JSONField()
+                        }
+                    ),
                     'server_time': serializers.DateTimeField(),
                     'sal_tahvil_time': serializers.DateTimeField()
                 }
@@ -58,6 +65,15 @@ class ServerTimeAPIView(APIView):
     def get(self, request):
         return Response(
             {
+                'auth': {
+                    'status': (authenticated := request.user.is_authenticated),
+                    'user': {
+                        'id': request.user.id,
+                        'public_ref': request.user.public_ref,
+                        'email': request.user.email,
+                        'name': request.user.name
+                    } if authenticated else 'Anonymous'
+                },
                 'server_time': timezone.localtime(),
                 'sal_tahvil_time': SAL_TAHVIL_TIME
             }
@@ -71,6 +87,21 @@ class ServerTimeLocalNowAPIView(APIView):
             200: inline_serializer(
                 name='ServerTimeResponse',
                 fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': inline_serializer(
+                                name='AuthUser',
+                                fields={
+                                    'id': serializers.IntegerField(),
+                                    'public_ref': serializers.CharField(),
+                                    'email': serializers.EmailField(),
+                                    'name': serializers.CharField()
+                                }
+                            )
+                        }
+                    ),
                     'server_time': serializers.DateTimeField()
                 }
             )
@@ -79,6 +110,15 @@ class ServerTimeLocalNowAPIView(APIView):
     def get(self, request):
         return Response(
             {
+                'auth': {
+                    'status': (authenticated := request.user.is_authenticated),
+                    'user': {
+                        'id': request.user.id,
+                        'public_ref': request.user.public_ref,
+                        'email': request.user.email,
+                        'name': request.user.name
+                    } if authenticated else 'Anonymous'
+                },
                 'server_time': timezone.localtime()
             }
         )
@@ -91,6 +131,21 @@ class ServerTimeSalTahvilAPIView(APIView):
             200: inline_serializer(
                 name='ServerTimeResponse',
                 fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': inline_serializer(
+                                name='AuthUser',
+                                fields={
+                                    'id': serializers.IntegerField(),
+                                    'public_ref': serializers.CharField(),
+                                    'email': serializers.EmailField(),
+                                    'name': serializers.CharField()
+                                }
+                            )
+                        }
+                    ),
                     'sal_tahvil_time': serializers.DateTimeField()
                 }
             )
@@ -99,6 +154,15 @@ class ServerTimeSalTahvilAPIView(APIView):
     def get(self, request):
         return Response(
             {
+                'auth': {
+                    'status': (authenticated := request.user.is_authenticated),
+                    'user': {
+                        'id': request.user.id,
+                        'public_ref': request.user.public_ref,
+                        'email': request.user.email,
+                        'name': request.user.name
+                    } if authenticated else 'Anonymous'
+                },
                 'sal_tahvil_time': SAL_TAHVIL_TIME
             }
         )
@@ -111,6 +175,13 @@ class SofreAPIView(APIView):
             200: inline_serializer(
                 name='SofreResponse',
                 fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': serializers.JSONField()
+                        }
+                    ),
                     'server_time': serializers.DateTimeField(),
                     'sal_tahvil_time': serializers.DateTimeField(),
                     'sofre': inline_serializer(
@@ -153,6 +224,15 @@ class SofreAPIView(APIView):
         )
 
         response = {
+            'auth': {
+                'status': (authenticated := request.user.is_authenticated),
+                'user': {
+                    'id': request.user.id,
+                    'public_ref': request.user.public_ref,
+                    'email': request.user.email,
+                    'name': request.user.name
+                } if authenticated else 'Anonymous'
+            },
             'server_time': timezone.localtime(),
             'sal_tahvil_time': SAL_TAHVIL_TIME,
             'sofre': {
@@ -178,6 +258,21 @@ class SofreAPIView(APIView):
         request=inline_serializer(
             name='SofreCreateRequest',
             fields={
+                'auth': inline_serializer(
+                    name='AuthInfo',
+                    fields={
+                        'status': serializers.BooleanField(),
+                        'user': inline_serializer(
+                            name='AuthUser',
+                            fields={
+                                'id': serializers.IntegerField(),
+                                'public_ref': serializers.CharField(),
+                                'email': serializers.EmailField(),
+                                'name': serializers.CharField()
+                            }
+                        )
+                    }
+                ),
                 'name': serializers.CharField(
                     required=False,
                     allow_blank=True
@@ -190,18 +285,32 @@ class SofreAPIView(APIView):
             }
         ),
         responses={
-            201: {
-                'type': 'object',
-                'properties': {
-                    'detail': {'type': 'string'}
+            201: inline_serializer(
+                name='SofreCreateResponse',
+                fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': serializers.JSONField()
+                        }
+                    ),
+                    'detail': serializers.CharField()
                 }
-            },
-            400: {
-                'type': 'object',
-                'properties': {
-                    'detail': {'type': 'string'}
+            ),
+            400: inline_serializer(
+                name='SofreCreateError',
+                fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': serializers.JSONField()
+                        }
+                    ),
+                    'detail': serializers.CharField()
                 }
-            },
+            ),
             404: None,
         }
     )
@@ -217,13 +326,35 @@ class SofreAPIView(APIView):
 
             else:
                 return Response(
-                    {'detail': 'name field is required.'},
+                    {
+                        'auth': {
+                            'status': (authenticated := request.user.is_authenticated),
+                            'user': {
+                                'id': request.user.id,
+                                'public_ref': request.user.public_ref,
+                                'email': request.user.email,
+                                'name': request.user.name
+                            } if authenticated else 'Anonymous'
+                        },
+                        'detail': 'name field is required.'
+                    },
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
         elif not data.get('content'):
             return Response(
-                {'detail': 'content field is required.'},
+                {
+                    'auth': {
+                        'status': (authenticated := request.user.is_authenticated),
+                        'user': {
+                            'id': request.user.id,
+                            'public_ref': request.user.public_ref,
+                            'email': request.user.email,
+                            'name': request.user.name
+                        } if authenticated else 'Anonymous'
+                    },
+                    'detail': 'content field is required.'
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -231,7 +362,18 @@ class SofreAPIView(APIView):
         Letter.objects.create(**data)
 
         return Response(
-            {'detail': 'Your Letter instance has been created successfully.'},
+            {
+                'auth': {
+                    'status': (authenticated := request.user.is_authenticated),
+                    'user': {
+                        'id': request.user.id,
+                        'public_ref': request.user.public_ref,
+                        'email': request.user.email,
+                        'name': request.user.name
+                    } if authenticated else 'Anonymous'
+                },
+                'detail': 'Your Letter instance has been created successfully.'
+            },
             status=status.HTTP_201_CREATED
         )
 
@@ -244,6 +386,21 @@ class MySofreAPIView(APIView):
             200: inline_serializer(
                 name='MySofreResponse',
                 fields={
+                    'auth': inline_serializer(
+                        name='AuthInfo',
+                        fields={
+                            'status': serializers.BooleanField(),
+                            'user': inline_serializer(
+                                name='AuthUser',
+                                fields={
+                                    'id': serializers.IntegerField(),
+                                    'public_ref': serializers.CharField(),
+                                    'email': serializers.EmailField(),
+                                    'name': serializers.CharField()
+                                }
+                            )
+                        }
+                    ),
                     'server_time': serializers.DateTimeField(),
                     'sal_tahvil_time': serializers.DateTimeField(),
                     'sofre': inline_serializer(
@@ -280,6 +437,15 @@ class MySofreAPIView(APIView):
         relative_url = request.user.get_absolute_url()
 
         response = {
+            'auth': {
+                'status': (authenticated := request.user.is_authenticated),
+                'user': {
+                    'id': request.user.id,
+                    'public_ref': request.user.public_ref,
+                    'email': request.user.email,
+                    'name': request.user.name
+                } if authenticated else 'Anonymous'
+            },
             'server_time': server_time,
             'sal_tahvil_time': SAL_TAHVIL_TIME,
             'sofre': {
