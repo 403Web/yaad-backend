@@ -53,7 +53,15 @@ class ServerTimeAPIView(APIView):
                         name='AuthInfo',
                         fields={
                             'status': serializers.BooleanField(),
-                            'user': serializers.JSONField()
+                            'user': inline_serializer(
+                                name='AuthUser',
+                                fields={
+                                    'id': serializers.IntegerField(),
+                                    'public_ref': serializers.CharField(),
+                                    'email': serializers.EmailField(),
+                                    'name': serializers.CharField()
+                                }
+                            )
                         }
                     ),
                     'server_time': serializers.DateTimeField(),
@@ -179,7 +187,15 @@ class SofreAPIView(APIView):
                         name='AuthInfo',
                         fields={
                             'status': serializers.BooleanField(),
-                            'user': serializers.JSONField()
+                            'user': inline_serializer(
+                                name='AuthUser',
+                                fields={
+                                    'id': serializers.IntegerField(),
+                                    'public_ref': serializers.CharField(),
+                                    'email': serializers.EmailField(),
+                                    'name': serializers.CharField()
+                                }
+                            )
                         }
                     ),
                     'server_time': serializers.DateTimeField(),
@@ -292,7 +308,15 @@ class SofreAPIView(APIView):
                         name='AuthInfo',
                         fields={
                             'status': serializers.BooleanField(),
-                            'user': serializers.JSONField()
+                            'user': inline_serializer(
+                                name='AuthUser',
+                                fields={
+                                    'id': serializers.IntegerField(),
+                                    'public_ref': serializers.CharField(),
+                                    'email': serializers.EmailField(),
+                                    'name': serializers.CharField()
+                                }
+                            )
                         }
                     ),
                     'detail': serializers.CharField()
@@ -305,7 +329,15 @@ class SofreAPIView(APIView):
                         name='AuthInfo',
                         fields={
                             'status': serializers.BooleanField(),
-                            'user': serializers.JSONField()
+                            'user': inline_serializer(
+                                name='AuthUser',
+                                fields={
+                                    'id': serializers.IntegerField(),
+                                    'public_ref': serializers.CharField(),
+                                    'email': serializers.EmailField(),
+                                    'name': serializers.CharField()
+                                }
+                            )
                         }
                     ),
                     'detail': serializers.CharField()
