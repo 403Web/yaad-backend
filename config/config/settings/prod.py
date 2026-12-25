@@ -16,20 +16,19 @@ DATABASES = {
 
 DISABLE_SERVER_SIDE_CURSORS = True
 
+
+# installed apps
+INSTALLED_APPS += ['anymail']
+
+
 # middleware
 MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 
 
 # smtp
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_USE_SSL = False
-
-EMAIL_HOST_USER = config('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
+EMAIL_BACKEND = 'config.apps.accounts.backends.email_backend.RelayEmailBackend'
+MAIL_RELAY_URL = config('MAIL_RELAY_URL')
+MAIL_RELAY_SECRET = config('SECRET_KEY')
 
 
 # django admin
