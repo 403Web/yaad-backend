@@ -35,6 +35,17 @@ EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
 # django admin
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        ),
+    },
+}
+
 
 # drf
 REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = [
