@@ -1,36 +1,54 @@
-import requests
+import json
+from urllib.request import Request, urlopen
+
 from django.conf import settings
 from django.core.mail.backends.base import BaseEmailBackend
 
 
 class RelayEmailBackend(BaseEmailBackend):
+    """Sends mail through the Cloudflare Worker relay (no attachments)."""
+
     def send_messages(self, email_messages):
         sent = 0
         for message in email_messages:
-            text, html = message.body, None
-            if message.content_subtype == 'html':
-                text, html = '', message.body
-            for content, mimetype in getattr(message, 'alternatives', []):
-                if mimetype == 'text/html':
-                    html = content
             try:
-                response = requests.post(
-                    settings.MAIL_RELAY_URL,
-                    json={
-                        'secret': settings.MAIL_RELAY_SECRET,
-                        'to': message.recipients(),
-                        'subject': str(message.subject),
-                        'text': text,
-                        'html': html,
-                    },
-                    timeout=30,
-                )
-                response.raise_for_status()
-                result = response.json()
-                if not result.get('ok'):
-                    raise RuntimeError(f'mail relay: {result.get('error')}')
+                self._send(message)
                 sent += 1
             except Exception:
                 if not self.fail_silently:
                     raise
         return sent
+
+    def _send(self, message):
+        if message.attachments:
+            raise ValueError("RelayEmailBackend does not support attachments")
+
+        is_html = message.content_subtype == "html"
+        text = None if is_html else message.body
+        html = message.body if is_html else None
+        for content, mimetype in getattr(message, "alternatives", []):
+            if mimetype == "text/html":
+                html = content
+
+        payload = {
+            "to": message.to,
+            "cc": message.cc,
+            "bcc": message.bcc,
+            "reply": message.reply_to[0] if message.reply_to else None,
+            "subject": str(message.subject),
+            "text": text,
+            "html": html,
+        }
+        request = Request(
+            settings.MAIL_RELAY_URL,
+            data=json.dumps(payload).encode(),
+            headers={
+                "Authorization": f"Bearer {settings.MAIL_RELAY_SECRET}",
+                "Content-Type": "application/json",
+                "User-Agent": "django-mail-relay",
+            },
+            method="POST",
+        )
+        # urlopen raises HTTPError for 4xx/5xx responses
+        with urlopen(request, timeout=20):
+            pass
