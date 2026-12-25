@@ -17,10 +17,6 @@ DATABASES = {
 DISABLE_SERVER_SIDE_CURSORS = True
 
 
-# installed apps
-INSTALLED_APPS += ['anymail']
-
-
 # middleware
 MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 
