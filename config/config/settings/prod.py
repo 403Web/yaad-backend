@@ -24,7 +24,7 @@ MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 # smtp
 EMAIL_BACKEND = 'apps.accounts.backends.email_backend.RelayEmailBackend'
 MAIL_RELAY_URL = config('MAIL_RELAY_URL')
-MAIL_RELAY_SECRET = config('MAIL_RELAY_SECRET')
+MAIL_RELAY_SECRET = config('SECRET_KEY')
 
 
 # django admin
