@@ -348,7 +348,7 @@ class SofreAPIView(APIView):
     )
     @method_decorator(ratelimit(key='ip', rate='5/5m', method='post', block=True))
     def post(self, request, public_ref):
-        user = get_object_or_404(User, public_ref=public_ref)
+        user = get_object_or_404(User, public_ref=public_ref.upper())
         data = request.data
 
         if not data.get('name'):
@@ -373,7 +373,7 @@ class SofreAPIView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-        elif not data.get('content'):
+        if not data.get('content'):
             return Response(
                 {
                     'auth': {
